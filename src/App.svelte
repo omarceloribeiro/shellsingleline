@@ -1,8 +1,22 @@
-<script>
-  let input = "";
-  let result = "";
-  let copied = false;
-  let copyTimer = null;
+<script lang="ts">
+
+  import { detectLang, setLang, createT, supported } from "./lib/i18n.js";
+
+  let lang = $state(detectLang());
+  let t = $derived(createT(lang));
+
+  function onLangChange(e: Event) {
+    const target = e.target as HTMLSelectElement;
+    lang = target.value;
+    setLang(lang);
+  }
+
+  let input = $state("");
+  let result = $state("");
+  let copied = $state(false);
+  let copyTimer = $state<number | null>(null);
+
+
 
   function convert() {
     copied = false;
@@ -51,38 +65,50 @@
     }
   }
 </script>
-<div>teste</div>
+
 <main class="container">
-  <h1>Shell Single Line</h1>
-  <p>Cole seu comando quebrado em várias linhas (com <code>\</code> ou <code>`</code>) e converta para uma linha única.</p>
+  <h1>{t("title")}</h1>
+  <p>{t("subtitle")}</p>
 
   <textarea
     bind:value={input}
     rows="10"
-    placeholder="Cole aqui..."
-    class="textarea">
-  </textarea>
+    placeholder={t("placeholder")} 
+    class="textarea"
+  ></textarea>
 
   <div class="actions">
-    <button on:click={convert}>Converter</button>
-    <button on:click={() => { input = ""; result = ""; copied = false; }} class="secondary">
-      Limpar
+    <button onclick={convert}>{t("convert")}</button>
+    <button onclick={() => { input = ""; result = ""; copied = false; }} class="secondary">
+      {t("clear")}
     </button>
   </div>
 
   {#if result}
-    <h3>Comando em uma linha</h3>
+    <h3>{t("oneLine")}</h3>
     <pre class="result">{result}</pre>
 
-    <button on:click={copyToClipboard}>
-			 {#if copied}
-			  Copiado!
-			{:else}
-			  Copiar
-			{/if}
+    <button onclick={copyToClipboard}>
+        {#if copied}
+    {t("copied")}
+  {:else}
+    {t("copy")}
+  {/if}
     </button>
   {/if}
 </main>
+
+<footer>
+  <label>
+  {t("language")}:
+  <select bind:value={lang} onchange={onLangChange}>
+    <option value="en">English</option>
+    <option value="es">EspaÃ±ol</option>
+    <option value="pt-BR">PortuguÃªs (Brasil)</option>
+  </select>
+</label>
+</footer>
+
 <style>
   .container { max-width: 900px; margin: 40px auto; padding: 0 16px; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
   .textarea { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size: 14px; padding: 12px; border: 1px solid #ccc; border-radius: 10px; }
@@ -90,4 +116,5 @@
   button { padding: 10px 14px; border-radius: 10px; border: 1px solid #111; background: #111; color: #fff; cursor: pointer; }
   button.secondary { background: transparent; color: #111; }
   .result { padding: 12px; border: 1px solid #ccc; border-radius: 10px; overflow: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+  footer { position: fixed; bottom: 10px; right: 10px; }
 </style>
